@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balanço Geral Pernambuco 2025 - Detalhado - Jamildo</title>
+    <style>
+        /* * MANUAL DE ESTILO JAMILDO & ARQUITETURA ATM 2.0
+         * Cores: Laranja (#f83d03), Azul Marinho (#024796)
+         * Metáfora: Terminal Bancário Moderno (Touchscreen)
+         */
+        
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Roboto:wght@400;500;700;900&display=swap');
+
+        :root {
+            --jamildo-orange: #f83d03;
+            --jamildo-blue: #024796;
+            --jamildo-dark-blue: #012d61;
+            --screen-bg: #0d1b2a;
+            --screen-panel: #1b263b;
+            --screen-text: #e0f7ff;
+            --led-green: #00ff41;
+            --led-red: #ff3c3c;
+            --chart-c1: #f83d03; /* Laranja */
+            --chart-c2: #00b4d8; /* Azul Claro */
+            --chart-c3: #ff9e00; /* Amarelo/Laranja claro */
+            --chart-c4: #ffffff; /* Branco */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f0f0f0;
+            font-family: 'Roboto', sans-serif;
+            overflow: hidden;
+        }
+
+        /* CONTAINER 600x600 */
+        #embed-container {
+            width: 600px;
+            height: 600px;
+            position: relative;
+            background: var(--jamildo-dark-blue);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* --- ARQUITETURA ATM --- */
+        .atm-chassis {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--jamildo-blue) 0%, var(--jamildo-dark-blue) 100%);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            border: 4px solid #ffffff10;
+        }
+
+        /* Header */
+        .atm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 40px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 5px;
+        }
+
+        .brand-logo { height: 25px; object-fit: contain; }
+        .atm-title { color: rgba(255,255,255,0.7); font-size: 12px; letter-spacing: 1px; font-weight: 700; text-transform: uppercase; }
+
+        /* TELA (SCREEN) */
+        .screen-bezel {
+            flex-grow: 1;
+            background: #000;
+            border-radius: 8px;
+            padding: 10px;
+            position: relative;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8), 0 0 0 2px rgba(255,255,255,0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Abas de Navegação na Tela */
+        .screen-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+            z-index: 5;
+        }
+
+        .tab {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.5);
+            padding: 8px;
+            text-align: center;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: rgba(2, 71, 150, 0.6);
+            color: #fff;
+            border-color: var(--jamildo-orange);
+            box-shadow: 0 0 10px rgba(248, 61, 3, 0.3);
+        }
+
+        .screen-content {
+            flex-grow: 1;
+            background: var(--screen-bg);
+            border-radius: 4px;
+            position: relative;
+            z-index: 2;
+            padding: 15px;
+            color: var(--screen-text);
+            font-family: 'Share Tech Mono', monospace;
+            border: 1px solid rgba(2, 71, 150, 0.3);
+            overflow: hidden;
+        }
+
+        /* PÁGINAS DA TELA */
+        .page {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 15px;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: opacity 0.4s, transform 0.4s;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: all;
+        }
+
+        /* SCANLINES */
+        .screen-bezel::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 10;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* TIPOGRAFIA DA TELA */
+        .label { font-size: 11px; color: var(--jamildo-orange); text-transform: uppercase; display: block; letter-spacing: 0.5px; }
+        .value-huge { font-size: 36px; font-weight: bold; color: #fff; margin-bottom: 5px; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        .value-sub { font-size: 14px; color: rgba(255,255,255,0.7); }
+        .header-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; }
+
+        /* PAGINA 1: COMPARATIVO (Barras) */
+        .chart-area {
+            flex-grow: 1;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding-bottom: 5px;
+        }
+        .bar-group { display: flex; flex-direction: column; align-items: center; width: 18%; height: 100%; justify-content: flex-end; }
+        .bar { width: 100%; background: rgba(255,255,255,0.15); transition: height 1s cubic-bezier(0.22, 1, 0.36, 1); border-top: 2px solid var(--jamildo-orange); position: relative;}
+        .bar.active { background: var(--jamildo-orange); box-shadow: 0 0 15px var(--jamildo-orange); }
+        .bar-label { margin-top: 5px; font-size: 11px; color: rgba(255,255,255,0.6); }
+
+        /* PAGINA 2: GASTOS (Donut Chart) */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            height: 100%;
+            align-items: center;
+        }
+
+        .donut-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--chart-c1) 0deg 90deg,   /* Pessoal */
+                var(--chart-c2) 90deg 160deg, /* Investimentos */
+                var(--chart-c3) 160deg 240deg, /* Custeio */
+                var(--chart-c4) 240deg 360deg /* Outros */
+            );
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            animation: rotateIn 1.5s ease-out;
+        }
+
+        .donut-hole {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70%; height: 70%;
+            background: var(--screen-bg);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .donut-label { font-size: 10px; color: #888; }
+        .donut-total { font-size: 14px; font-weight: bold; color: #fff; }
+
+        .legend-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 11px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.05);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .l-text { flex-grow: 1; color: rgba(255,255,255,0.8); }
+        .l-value { font-weight: bold; color: #fff; }
+
+        @keyframes rotateIn { from { transform: rotate(-180deg); opacity: 0; } to { transform: rotate(0); opacity: 1; } }
+
+        /* TECLADO */
+        .controls-area {
+            height: 90px;
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr) 1.5fr; /* Adicionado espaço para botão de ação */
+            gap: 8px;
+            background: #00000040;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .key-btn {
+            background: linear-gradient(180deg, #3a3a3a 0%, #222 100%);
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #000;
+            transition: transform 0.1s, box-shadow 0.1s;
+            position: relative;
+        }
+        .key-btn:active, .key-btn.selected { transform: translateY(3px); box-shadow: 0 0 0 #000; }
+        .key-btn.selected { background: linear-gradient(180deg, var(--jamildo-orange) 0%, #a32700 100%); }
+        
+        .action-btn {
+            background: linear-gradient(180deg, #00b4d8 0%, #0077b6 100%);
+            font-size: 12px; line-height: 1.1;
+        }
+        .action-btn:active { transform: translateY(3px); box-shadow: 0 0 0 #000; }
+
+        /* RECIBO */
+        .receipt-slot {
+            position: absolute;
+            bottom: 115px; left: 50%; transform: translateX(-50%);
+            width: 85%; height: 0;
+            background: #fff; z-index: 6;
+            transition: height 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.6);
+            overflow: hidden;
+        }
+        .receipt-content { padding: 15px; font-family: 'Courier New', monospace; color: #000; font-size: 11px; opacity: 0; transition: opacity 0.3s; }
+        .receipt-slot.printing { height: 160px; }
+        .receipt-slot.printing .receipt-content { opacity: 1; transition-delay: 0.2s; }
+        .receipt-line { display: flex; justify-content: space-between; border-bottom: 1px dotted #ccc; margin-bottom: 4px; padding-bottom: 2px;}
+
+    </style>
+</head>
+<body>
+
+    <div id="embed-container">
+        <div class="atm-chassis">
+            
+            <div class="atm-header">
+                <img src="https://jamildo.com/media/uploads/brancologojamildo_6xe6mA0.png" alt="Logo Jamildo" class="brand-logo" onerror="this.src='https://placehold.co/100x35/024796/FFF?text=JAMILDO'">
+                <div class="atm-title">ATM Transparência 2.0</div>
+            </div>
+
+            <div class="screen-bezel">
+                
+                <!-- Abas Superiores (Touchscreen UI) -->
+                <div class="screen-tabs">
+                    <div class="tab active" id="tab-balance" onclick="switchMode('balance')">SALDO/HISTÓRICO</div>
+                    <div class="tab" id="tab-expenses" onclick="switchMode('expenses')">RAIO-X 2025</div>
+                </div>
+
+                <div class="screen-content">
+                    
+                    <!-- PÁGINA 1: SALDO/COMPARATIVO -->
+                    <div class="page active" id="page-balance">
+                        <div class="header-row">
+                            <div>
+                                <span class="label">Ano Selecionado</span>
+                                <div class="value-huge" id="year-display">2025</div>
+                            </div>
+                            <div style="text-align: right">
+                                <span class="label">Receita Realizada</span>
+                                <div class="value-sub" id="revenue-display" style="color: var(--led-green); font-size: 18px;">R$ 52,5 Bi</div>
+                            </div>
+                        </div>
+
+                        <div class="chart-area">
+                            <div class="bar-group"><div class="bar" id="bar-2022" style="height: 60%"></div><span class="bar-label">2022</span></div>
+                            <div class="bar-group"><div class="bar" id="bar-2023" style="height: 70%"></div><span class="bar-label">2023</span></div>
+                            <div class="bar-group"><div class="bar" id="bar-2024" style="height: 85%"></div><span class="bar-label">2024</span></div>
+                            <div class="bar-group"><div class="bar active" id="bar-2025" style="height: 95%"></div><span class="bar-label">2025</span></div>
+                        </div>
+                        
+                        <div style="margin-top: 10px; font-size: 10px; color: #666; text-align: center;">
+                            Selecione um ano abaixo para ver dados históricos
+                        </div>
+                    </div>
+
+                    <!-- PÁGINA 2: DETALHAMENTO DE GASTOS 2025 -->
+                    <div class="page" id="page-expenses">
+                        <div class="header-row">
+                            <div><span class="label">Execução de Despesas</span><div class="value-huge" style="font-size: 24px;">2025</div></div>
+                            <div style="text-align: right"><span class="label">Total Empenhado</span><div class="value-sub">R$ 51,2 Bi</div></div>
+                        </div>
+
+                        <div class="details-grid">
+                            <!-- Gráfico Rosca -->
+                            <div class="donut-wrapper" style="text-align: center;">
+                                <div class="donut-container" id="expense-donut">
+                                    <div class="donut-hole">
+                                        <span class="donut-label">PRINCIPAL</span>
+                                        <span class="donut-total">42%</span>
+                                        <span class="donut-label" style="font-size: 8px">PESSOAL</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Legenda Interativa -->
+                            <div class="legend-list">
+                                <div class="legend-item">
+                                    <div class="dot" style="background: var(--chart-c1)"></div>
+                                    <span class="l-text">Pessoal/Encargos</span>
+                                    <span class="l-value">42%</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="dot" style="background: var(--chart-c2)"></div>
+                                    <span class="l-text">Investimentos</span>
+                                    <span class="l-value">18%</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="dot" style="background: var(--chart-c3)"></div>
+                                    <span class="l-text">Saúde/Educação</span>
+                                    <span class="l-value">25%</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="dot" style="background: var(--chart-c4)"></div>
+                                    <span class="l-text">Dívida/Outros</span>
+                                    <span class="l-value">15%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 5px;">
+                            <span class="label">Destaque 2025:</span>
+                            <span style="font-size: 11px; color: #ddd;">Aumento de 12% em Investimentos de Infraestrutura comparado a 2024.</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- O Recibo Físico -->
+                <div class="receipt-slot" id="receipt">
+                    <div class="receipt-content">
+                        <div style="text-align: center; margin-bottom: 10px; font-weight: bold;">BANCO DO POVO - PE</div>
+                        <div style="text-align: center; margin-bottom: 10px;">COMPROVANTE DE GESTÃO 2025</div>
+                        
+                        <div class="receipt-line"><span>Receita Total:</span><strong>R$ 52.5 Bi</strong></div>
+                        <div class="receipt-line"><span>Impostos (ICMS+):</span><span>R$ 22.7 Bi</span></div>
+                        <div class="receipt-line"><span>Repasses FPE:</span><span>R$ 12.4 Bi</span></div>
+                        <div style="margin: 5px 0; border-bottom: 1px dashed #000;"></div>
+                        <div class="receipt-line"><span>Despesa Total:</span><strong>R$ 51.2 Bi</strong></div>
+                        <div class="receipt-line"><span>Investimentos:</span><span>R$ 9.2 Bi</span></div>
+                        <div class="receipt-line"><span>Resultado:</span><strong>SUPERÁVIT</strong></div>
+                        
+                        <div style="text-align: center; margin-top: 10px; font-size: 9px;">AUTENTICAÇÃO: A3F9-2025-GOVPE</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- CONTROLS -->
+            <div class="controls-area">
+                <button class="key-btn" onclick="selectYear(2022)">2022</button>
+                <button class="key-btn" onclick="selectYear(2023)">2023</button>
+                <button class="key-btn" onclick="selectYear(2024)">2024</button>
+                <button class="key-btn selected" id="btn-2025" onclick="selectYear(2025)">2025</button>
+                
+                <!-- Botão de Ação Especial -->
+                <button class="key-btn action-btn" onclick="toggleReceipt()">IMPRIMIR<br>EXTRATO</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ESTADO
+        let currentYear = 2025;
+        let currentMode = 'balance'; // 'balance' or 'expenses'
+
+        // DADOS
+        const data = {
+            2022: { revenue: 45.2, bar: "60%" },
+            2023: { revenue: 47.8, bar: "70%" },
+            2024: { revenue: 49.5, bar: "85%" },
+            2025: { revenue: 52.5, bar: "95%" }
+        };
+
+        // ELEMENTOS
+        const tabBalance = document.getElementById('tab-balance');
+        const tabExpenses = document.getElementById('tab-expenses');
+        const pageBalance = document.getElementById('page-balance');
+        const pageExpenses = document.getElementById('page-expenses');
+        const revenueDisplay = document.getElementById('revenue-display');
+        const yearDisplay = document.getElementById('year-display');
+        const receipt = document.getElementById('receipt');
+
+        // INICIALIZAÇÃO
+        window.onload = () => {
+            selectYear(2025);
+        }
+
+        // FUNÇÃO DE NAVEGAÇÃO DE ABAS
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            // Atualiza Abas
+            if (mode === 'balance') {
+                tabBalance.classList.add('active');
+                tabExpenses.classList.remove('active');
+                pageBalance.classList.add('active');
+                pageExpenses.classList.remove('active');
+            } else {
+                // Força ano 2025 se for para detalhes
+                if (currentYear !== 2025) selectYear(2025);
+
+                tabBalance.classList.remove('active');
+                tabExpenses.classList.add('active');
+                pageBalance.classList.remove('active');
+                pageExpenses.classList.add('active');
+            }
+        }
+
+        // FUNÇÃO DE SELEÇÃO DE ANO
+        function selectYear(year) {
+            currentYear = year;
+            
+            // 1. Atualizar Botões Físicos
+            document.querySelectorAll('.key-btn').forEach(btn => btn.classList.remove('selected'));
+            const btn = document.querySelector(`button[onclick="selectYear(${year})"]`);
+            if(btn) btn.classList.add('selected');
+
+            // 2. Se selecionar outro ano que não 2025, volta para a aba SALDO
+            if (year !== 2025 && currentMode === 'expenses') {
+                switchMode('balance');
+            }
+
+            // 3. Atualizar Dados da Tela de Saldo
+            yearDisplay.innerText = year;
+            animateValue(data[year].revenue);
+
+            // 4. Atualizar Gráfico de Barras
+            document.querySelectorAll('.bar').forEach(bar => {
+                bar.classList.remove('active');
+                bar.style.boxShadow = 'none';
+                bar.style.background = 'rgba(255,255,255,0.15)';
+            });
+            const activeBar = document.getElementById(`bar-${year}`);
+            if(activeBar) {
+                activeBar.classList.add('active');
+                activeBar.style.boxShadow = '0 0 15px var(--jamildo-orange)';
+            }
+
+            // Se for 2025, destaca a aba de Detalhes para sugerir clique
+            if (year === 2025) {
+                tabExpenses.style.borderColor = 'var(--jamildo-orange)';
+                // Pequena animação de pulso na aba
+                tabExpenses.animate([
+                    { transform: 'scale(1)' },
+                    { transform: 'scale(1.05)' },
+                    { transform: 'scale(1)' }
+                ], { duration: 300, iterations: 2 });
+            } else {
+                tabExpenses.style.borderColor = 'transparent';
+            }
+        }
+
+        // IMPRIMIR EXTRATO
+        function toggleReceipt() {
+            if (receipt.classList.contains('printing')) {
+                receipt.classList.remove('printing');
+            } else {
+                // Só imprime se for 2025 (ou atualiza dados dinamicamente, aqui fixo em 2025 como exemplo)
+                if (currentYear !== 2025) {
+                    // Feedback visual que só 2025 tem extrato detalhado
+                    selectYear(2025);
+                    setTimeout(() => receipt.classList.add('printing'), 500);
+                } else {
+                    receipt.classList.add('printing');
+                }
+            }
+        }
+
+        // Utils
+        function animateValue(end) {
+            revenueDisplay.innerText = `R$ ${end.toFixed(1).replace('.', ',')} Bi`;
+            // Simple animation effect could be added here
+        }
+
+    </script>
+</body>
+</html>
